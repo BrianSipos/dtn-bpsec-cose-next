@@ -1,0 +1,137 @@
+# Inherit variables from top-level project
+set(DRAFT_NAME "${PROJECT_NAME}")
+set(DOC_INCLUDES )
+
+find_program(XML2RFC xml2rfc)
+if(NOT XML2RFC)
+    message(FATAL_ERROR "Program xml2rfc not found")
+endif()
+find_program(XMLSTARLET xmlstarlet)
+if(NOT XMLSTARLET)
+    message(FATAL_ERROR "Program xmlstarlet not found")
+endif()
+find_program(ASPELL aspell)
+if(NOT ASPELL)
+    message(FATAL_ERROR "Program aspell not found")
+endif()
+find_program(PYTHON python3)
+if(NOT PYTHON)
+    message(FATAL_ERROR "Program python3 not found")
+endif()
+set(SPLIT_ARTWORK "${CMAKE_CURRENT_SOURCE_DIR}/split_artwork.py")
+
+set(DRAFT_NAME_XML "${CMAKE_CURRENT_SOURCE_DIR}/${DRAFT_NAME}.xml")
+set(DRAFT_NAME_TXT "${DRAFT_NAME}.txt")
+set(DRAFT_NAME_HTML "${DRAFT_NAME}.html")
+set(DRAFT_NAME_PDF "${DRAFT_NAME}.pdf")
+set(DRAFT_NAME_EXPAND "${DRAFT_NAME}-exp.xml")
+add_custom_command(
+    OUTPUT "${DRAFT_NAME_TXT}"
+    DEPENDS "${DRAFT_NAME_XML}" ${DOC_INCLUDES}
+    COMMAND ${XML2RFC} --no-network --text -o "${DRAFT_NAME_TXT}" "${DRAFT_NAME_XML}"
+)
+add_custom_command(
+    OUTPUT "${DRAFT_NAME_HTML}"
+    DEPENDS "${DRAFT_NAME_XML}" ${DOC_INCLUDES}
+    COMMAND ${XML2RFC} --no-network --html -o "${DRAFT_NAME_HTML}" "${DRAFT_NAME_XML}"
+)
+add_custom_command(
+    OUTPUT "${DRAFT_NAME_PDF}"
+    DEPENDS "${DRAFT_NAME_XML}" ${DOC_INCLUDES}
+    COMMAND ${XML2RFC} --no-network --pdf -o "${DRAFT_NAME_PDF}" "${DRAFT_NAME_XML}"
+)
+add_custom_command(
+    OUTPUT "${DRAFT_NAME_EXPAND}"
+    DEPENDS "${DRAFT_NAME_XML}" ${DOC_INCLUDES}
+    COMMAND ${XML2RFC} --no-network --expand -o "${DRAFT_NAME_EXPAND}" "${DRAFT_NAME_XML}"
+)
+add_custom_target(
+    specs ALL
+    DEPENDS 
+        "${DRAFT_NAME_TXT}"
+        "${DRAFT_NAME_HTML}"
+        "${DRAFT_NAME_EXPAND}"
+)
+add_custom_target(
+    pdf
+    DEPENDS "${DRAFT_NAME_PDF}"
+)
+
+set(DICTIONARY_TXT "${CMAKE_CURRENT_SOURCE_DIR}/dictionary.txt")
+set(SPELLCHECK_XSL "${CMAKE_CURRENT_SOURCE_DIR}/spellcheck.xsl")
+set(MISSPELLING_TXT "misspelling.txt")
+add_custom_command(
+    OUTPUT "dictionary.cwl"
+    DEPENDS "${DICTIONARY_TXT}"
+    COMMAND cat "${DICTIONARY_TXT}" |
+        ${ASPELL} --lang=en create master "./dictionary.cwl"
+)
+add_custom_command(
+    OUTPUT "${MISSPELLING_TXT}"
+    DEPENDS "${DRAFT_NAME_XML}" "${SPELLCHECK_XSL}" "dictionary.cwl"
+    COMMAND ${XMLSTARLET} tr "${SPELLCHECK_XSL}" "${DRAFT_NAME_XML}" |
+        ${ASPELL} --mode=sgml --lang=EN_US --extra-dicts=./dictionary.cwl list |
+        sort | uniq > "${MISSPELLING_TXT}"
+)
+add_custom_target(
+    misspelling ALL
+    DEPENDS "${MISSPELLING_TXT}"
+    COMMAND cat "${MISSPELLING_TXT}"
+    # success means file is present and empty
+    COMMAND test -f "${MISSPELLING_TXT}" -a ! -s "${MISSPELLING_TXT}"
+    COMMENT "Checking ${MISSPELLING_TXT}"
+)
+
+install(
+    FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/${DRAFT_NAME_TXT}"
+        "${CMAKE_CURRENT_BINARY_DIR}/${DRAFT_NAME_HTML}"
+        "${CMAKE_CURRENT_BINARY_DIR}/${DRAFT_NAME_EXPAND}"
+        "${CMAKE_CURRENT_BINARY_DIR}/${MISSPELLING_TXT}"
+    TYPE DOC
+)
+
+
+# Process each CBOR fragment independently for well-formedness
+find_program(CBORVERIFY diag2pretty.rb)
+if(NOT CBORVERIFY)
+    message(WARNING "No `diag2pretty.rb` found")
+else()
+    set(CBORERRORS_TXT "cborerrors.txt")
+    add_custom_target(
+        cborerrors ALL
+        BYPRODUCTS "${CBORERRORS_TXT}"
+        DEPENDS "${DRAFT_NAME_XML}" "${SPLIT_ARTWORK}"
+        COMMAND ${PYTHON} "${SPLIT_ARTWORK}" "${DRAFT_NAME_XML}" '//sourcecode[@type="cbor"]' "${CBORVERIFY}" 2>"${CBORERRORS_TXT}" 1>&2
+        COMMENT "Generating ${CBORERRORS_TXT}"
+    )
+    install(
+        FILES "${CMAKE_CURRENT_BINARY_DIR}/${CBORERRORS_TXT}"
+        TYPE DOC
+    )
+endif()
+
+# Process each CBOR hex-encoded fragment independently for well-formedness
+find_program(XXD_EXEC xxd)
+if(NOT XXD_EXEC)
+    message(WARNING "No `xxd` found")
+endif()
+find_program(CBOR2DIAG cbor2diag.rb)
+if(NOT CBOR2DIAG)
+    message(WARNING "No `cbor2diag.rb` found")
+endif()
+if(XXD_EXEC AND CBOR2DIAG)
+    set(CBORHEXERRORS_TXT "cborhexerrors.txt")
+    set(CHECK_CBORHEX "${CMAKE_CURRENT_SOURCE_DIR}/check_cborhex.sh")
+    add_custom_target(
+        cborhexerrors ALL
+        BYPRODUCTS "${CBORHEXERRORS_TXT}"
+        DEPENDS "${DRAFT_NAME_XML}" "${SPLIT_ARTWORK}"
+        COMMAND ${PYTHON} "${SPLIT_ARTWORK}" "${DRAFT_NAME_XML}" '//sourcecode[@type="cborhex"]' bash -c '${XXD_EXEC} -r -p | ${CBOR2DIAG} -e' 2>"${CBORHEXERRORS_TXT}" 1>&2
+        COMMENT "Generating ${CBORHEXERRORS_TXT}"
+    )
+    install(
+        FILES "${CMAKE_CURRENT_BINARY_DIR}/${CBORHEXERRORS_TXT}"
+        TYPE DOC
+    )
+endif()

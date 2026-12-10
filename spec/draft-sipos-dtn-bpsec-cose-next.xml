@@ -1,0 +1,585 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rfc [
+ <!ENTITY nbsp    "&#160;">
+ <!ENTITY zwsp   "&#8203;">
+ <!ENTITY nbhy   "&#8209;">
+ <!ENTITY wj     "&#8288;">
+]>
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" consensus="true" docName="draft-sipos-dtn-bpsec-cose-next-00" ipr="trust200902" sortRefs="true" symRefs="true" submissionType="IETF" tocInclude="true" updates="dtn-bpsec-cose" version="3" xml:lang="en">
+  <front>
+    <title abbrev="BPSec COSE Update">Post-Quantum Updates to the Bundle Protocol Security (BPSec) COSE Context</title>
+    <seriesInfo name="Internet-Draft" value="draft-sipos-dtn-bpsec-cose-next-00"/>
+    <author fullname="Brian Sipos" initials="B." surname="Sipos">
+      <organization abbrev="Tolero">Tolero Networks</organization>
+      <address>
+        <postal>
+          <country>United States of America</country>
+        </postal>
+        <email>brian.sipos+ietf@gmail.com</email>
+      </address>
+    </author>
+    <date/>
+    <area>Transport</area>
+    <workgroup>Delay-Tolerant Networking</workgroup>
+    <keyword>COSE</keyword>
+    <keyword>DTN</keyword>
+    <keyword>PKIX</keyword>
+    <keyword>post-quantum</keyword>
+    <abstract>
+      <t>
+This document updates the Bundle Protocol Security (BPSec) context defined in <xref target="I-D.ietf-dtn-bpsec-cose"/> in order to add more support for post-quantum and hybrid algorithms within its interoperability profile of CBOR Object Signing and Encryption (COSE) and Public Key Infrastructure Using X.509 (PKIX).
+      </t>
+    </abstract>
+  </front>
+  <middle>
+    <section anchor="sec-intro">
+      <name>Introduction</name>
+      <t>
+The Bundle Protocol Security (BPSec) context which embeds CBOR Object Signing and Encryption (COSE) messages as security results <xref target="I-D.ietf-dtn-bpsec-cose"/> also defines a minimum set of COSE algorithms and header parameters needed to be supported by any implementation.
+That interoperability minimum was focused on a subset of registered COSE algorithms <xref target="IANA-COSE"/> which are approved by US NIST FIPS 140-3 <xref target="NIST-FIPS-140"/> and those which conform to US Committee on National Security Systems (CNSS) Commercial National Security Algorithm Suite (CNSA) version 1 "CNSAv1" <xref target="CNSA1"/> or version 2 "CNSAv2" <xref target="CNSA2"/> or the European Cybersecurity Certification Group (ECCG) Agreed Cryptographic Mechanisms (ACM) version 2 "ACMv2" <xref target="ACM2"/> or version 3 "ACMv3" <xref target="ACM3"/>.
+      </t>
+      <t>
+One limiting factor for that interoperability profile was the registration of COSE code points by published specifications which, at the time of its publication, did not include many post-quantum (PQ) or any hybrid PQ-with-traditional (PQ/T) code points.
+This document expands that interoperability profile to include later published COSE algorithms and Public Key Infrastructure Using X.509 (PKIX) algorithms, focusing on PQ and PQ/T families.
+      </t>
+      <t>
+One recommendation of the ECCG <xref target="ACM2"/> <xref target="ACM2"/> is to use PQ algorithms only in hybrid forms combined with traditional algorithms.
+This document includes both PQ-only algorithms to support CNSA needs and hybrid algorithms to support ACM needs.
+      </t>
+      <section>
+        <name>Terminology</name>
+        <t>
+The key words "<bcp14>MUST</bcp14>", "<bcp14>MUST NOT</bcp14>", "<bcp14>REQUIRED</bcp14>", "<bcp14>SHALL</bcp14>", "<bcp14>SHALL NOT</bcp14>", "<bcp14>SHOULD</bcp14>", "<bcp14>SHOULD NOT</bcp14>", "<bcp14>RECOMMENDED</bcp14>", "<bcp14>NOT RECOMMENDED</bcp14>", "<bcp14>MAY</bcp14>", and "<bcp14>OPTIONAL</bcp14>" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.
+        </t>
+        <t>
+The following terms are taken from COSE <xref target="RFC9052"/> <xref target="RFC9053"/>.
+        </t>
+        <dl>
+          <dt>Additional Authenticated Data (AAD):</dt>
+          <dd>
+This is structured data defined by COSE to provide context inputs to integrity operations (signing or MAC) or additional data for confidentiality operations (encryption).
+A portion of the AAD is provided from outside of the COSE processor as "external AAD" bytes.
+          </dd>
+          <dt>Key Derivation Function (KDF) Context:</dt>
+          <dd>
+This is structure data defined by COSE to provide context inputs to key derivation functions.
+A portion of the KDF context is provided from outside of the COSE processor as "other" bytes.
+          </dd>
+          <dt>Header Parameter:</dt>
+          <dd>
+A single data item within one of the header maps of a COSE message.
+Each header parameter has a label, identifying it uniquely within the header map, and a value.
+This context makes use of specific header parameters listed in <xref target="sec-cose-hdr"/>.
+          </dd>
+        </dl>
+      </section>
+      <section>
+        <name>Scope</name>
+        <t>
+This document expands the interoperability minimum COSE profile and PKIX profile <xref target="I-D.ietf-dtn-bpsec-cose"/> using existing registered code points.
+This document does not make any new code point registrations or alter behavior of existing code points in any way.
+Because of this, there are no new data structures defined in this document in either Concise Data Definition Language (CDDL) <xref target="RFC8610"/> or Abstract Syntax Notation One (ASN.1) <xref target="ITU-T-X.680"/>.
+        </t>
+      </section>
+    </section>
+    <section anchor="sec-cose">
+      <name>Expanded COSE Profile</name>
+      <t>
+This section updates the COSE profile defined in <xref section="3" target="I-D.ietf-dtn-bpsec-cose"/>.
+      </t>
+      <section>
+        <name>Interoperability Algorithms</name>
+        <t>
+The minimum set of algorithms from <xref section="3.2" target="I-D.ietf-dtn-bpsec-cose"/> are expanded by this document.
+The full set of code points available is managed by IANA in the "COSE algorithms" registry <xref target="IANA-COSE"/>.
+        </t>
+        <section anchor="sec-cose-algs-sym">
+          <name>Symmetric Algorithms</name>
+          <t>
+The additional algorithms in this section expand upon the base symmetric key integrity options with cipher-based AES-CMAC as an alternative to hash-based HMAC-SHA2.
+The truncated form of MAC tag is intended for cases where the MAC key is used for multiple operations and the "effective tag length" is reduced (see <xref section="3.1" target="I-D.ietf-cose-cmac"/>).
+          </t>
+          <t>
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the symmetric algorithms in <xref target="tab-cose-algs-sym"/> in addition to those of <xref section="3.2.2" target="I-D.ietf-dtn-bpsec-cose"/>.
+          </t>
+          <table anchor="tab-cose-algs-sym">
+            <name>Symmetric Algorithms</name>
+            <thead>
+              <tr>
+                <th>BPSec Block</th>
+                <th>COSE Layer</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Conformance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Integrity</td>
+                <td>0</td>
+                <td>AES-CMAC 256/96</td>
+                <td>TBA (36)</td>
+                <td>CNSAv1 and v2, ACMv2</td>
+              </tr>
+              <tr>
+                <td>Integrity</td>
+                <td>0</td>
+                <td>AES-CMAC 256/128</td>
+                <td>TBA (38)</td>
+                <td>CNSAv1 and v2, ACMv2</td>
+              </tr>
+            </tbody>
+          </table>
+          <t>
+The existing requirements about key identifiers and BPSec embedding in <xref section="3.2.2" target="I-D.ietf-dtn-bpsec-cose"/> are unchanged by this update.
+          </t>
+        </section>
+        <section anchor="sec-cose-algs-mlkem">
+          <name>ML-KEM Algorithms</name>
+          <t>
+The algorithms included in this section are PQ-only uses of the module-lattice-based key-encapsulation mechanism (ML-KEM) <xref target="NIST-FIPS-203"/>.
+Hybrid uses of ML-KEM are available as part of the HPKE algorithms of <xref target="sec-cose-algs-hpke"/>.
+          </t>
+          <t>
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the ML-KEM algorithms in <xref target="tab-cose-algs-mlkem"/> if they will operate with ML-KEM key material.
+          </t>
+          <table anchor="tab-cose-algs-mlkem">
+            <name>ML-KEM Algorithms</name>
+            <thead>
+              <tr>
+                <th>BPSec Block</th>
+                <th>COSE Layer</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Conformance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Confidentiality</td>
+                <td>1</td>
+                <td>ML-KEM-768</td>
+                <td>TBA</td>
+                <td>ACMv2 and v3</td>
+              </tr>
+              <tr>
+                <td>Confidentiality</td>
+                <td>1</td>
+                <td>ML-KEM-768+A192KW</td>
+                <td>TBA</td>
+                <td>ACMv2 and v3</td>
+              </tr>
+              <tr>
+                <td>Confidentiality</td>
+                <td>1</td>
+                <td>ML-KEM-1024</td>
+                <td>TBA</td>
+                <td><cref>SHA3 KDF</cref>, ACMv2 and v3</td>
+              </tr>
+              <tr>
+                <td>Confidentiality</td>
+                <td>1</td>
+                <td>ML-KEM-1024+A256KW</td>
+                <td>TBA</td>
+                <td><cref>SHA3 KDF</cref>, ACMv2 and v3</td>
+              </tr>
+            </tbody>
+          </table>
+          <t>
+When generating a BCB result from an ML-KEM public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (wrapped or derived) CEK.
+When a <tt>COSE_Encrypt</tt> is used with an ML-KEM public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/>).
+          </t>
+        </section>
+        <section anchor="sec-cose-algs-csig">
+          <name>Composite Signature Algorithms</name>
+          <t>
+The mechanism of combining PQ and traditional signature algorithms and keys used by COSE is through a "composite signature" as explained in <xref section="13.3.2" target="RFC9958"/> and implemented in <xref target="I-D.ietf-jose-pq-composite-sigs"/>.
+          </t>
+          <t>
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the composite signature algorithms in <xref target="tab-cose-algs-csig"/> if they will operate with composite signature key material.
+          </t>
+          <table anchor="tab-cose-algs-csig">
+            <name>Composite Signature Algorithms</name>
+            <thead>
+              <tr>
+                <th>BPSec Block</th>
+                <th>COSE Layer</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Conformance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Integrity</td>
+                <td>0 or 1</td>
+                <td>ML-DSA-65-ES384</td>
+                <td>TBA (-56)</td>
+                <td>ACMv2 and v3</td>
+              </tr>
+              <tr>
+                <td>Integrity</td>
+                <td>0 or 1</td>
+                <td>ML-DSA-87-ES384</td>
+                <td>TBA (-57)</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
+              </tr>
+            </tbody>
+          </table>
+          <t>
+When generating a BIB result from a composite-signature private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
+When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with a composite-signature private key, the top-layer headers <bcp14>SHALL</bcp14> include a public key identifier (see <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/>).
+          </t>
+        </section>
+        <section anchor="sec-cose-algs-hpke">
+          <name>HPKE Algorithms</name>
+          <t>
+An alternative to using COSE layering to combine separate AEAD, KDF, and KEM algorithms is to use Hybrid Public Key Encryption (HPKE) <xref target="I-D.ietf-cose-hpke"/> which defines suites of those three into a single COSE algorithm code point having complementary security strengths for each constituent algorithm.
+Within HPKE-in-COSE, there are allocations for using traditional Elliptic-curve Diffie–Hellman (ECDH) <xref target="I-D.ietf-cose-hpke"/>, PQ-only, and PQ/T composite KEMs <xref target="I-D.ietf-cose-hpke-pq-pqt"/> for both layer-0 content encryption and layer-1 key encryption.
+          </t>
+          <t>
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the HPKE algorithms in <xref target="tab-cose-algs-hpke-trad"/> if they will operate with ECDH key material.
+          </t>
+          <table anchor="tab-cose-algs-hpke-trad">
+            <name>HPKE Algorithms for ECDH</name>
+            <thead>
+              <tr>
+                <th>BPSec Block</th>
+                <th>COSE Layer</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Conformance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Confidentiality</td>
+                <td>0</td>
+                <td><t>HPKE-1</t><t>(using DHKEM P-384)</t></td>
+                <td>TBA (37)</td>
+                <td>CNSAv1, ACMv2 and v3</td>
+              </tr>
+              <tr>
+                <td>Confidentiality</td>
+                <td>1</td>
+                <td><t>HPKE-1-KE</t><t>(using DHKEM P-384)</t></td>
+                <td>TBA (47)</td>
+                <td>CNSAv1, ACMv2 and v3</td>
+              </tr>
+            </tbody>
+          </table>
+          <t>
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the HPKE algorithms in <xref target="tab-cose-algs-hpke-mlkem"/> if they will operate with ML-KEM key material.
+          </t>
+          <table anchor="tab-cose-algs-hpke-mlkem">
+            <name>HPKE Algorithms for ML-KEM</name>
+            <thead>
+              <tr>
+                <th>BPSec Block</th>
+                <th>COSE Layer</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Conformance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Confidentiality</td>
+                <td>0</td>
+                <td><t>HPKE-13</t><t>(using ML-KEM-1024)</t></td>
+                <td>TBA (64)</td>
+                <td><cref>SHAKE256 KDF</cref></td>
+              </tr>
+              <tr>
+                <td>Confidentiality</td>
+                <td>1</td>
+                <td><t>HPKE-13-KE</t><t>(using ML-KEM-1024)</t></td>
+                <td>TBA (65)</td>
+                <td><cref>SHAKE256 KDF</cref></td>
+              </tr>
+            </tbody>
+          </table>
+          <t>
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the HPKE algorithms in <xref target="tab-cose-algs-hpke-hybrid"/> if they will operate with composite ML-KEM key material.
+          </t>
+          <table anchor="tab-cose-algs-hpke-hybrid">
+            <name>HPKE Algorithms for ML-KEM</name>
+            <thead>
+              <tr>
+                <th>BPSec Block</th>
+                <th>COSE Layer</th>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Conformance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Confidentiality</td>
+                <td>0</td>
+                <td><t>HPKE-10</t><t>(using MLKEM1024-P384)</t></td>
+                <td>TBA (58)</td>
+                <td><cref>SHA3 combiner, SHAKE256 KDF</cref></td>
+              </tr>
+              <tr>
+                <td>Confidentiality</td>
+                <td>1</td>
+                <td><t>HPKE-10-KE</t><t>(using MLKEM1024-P384)</t></td>
+                <td>TBA (59)</td>
+                <td><cref>SHA3 combiner, SHAKE256 KDF</cref></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+      <section anchor="sec-cose-hdr">
+        <name>Interoperability Header Parameters</name>
+        <t>
+This section updates the header parameters required in <xref section="3.3" target="I-D.ietf-dtn-bpsec-cose"/> for new capabilities of this document.
+The full set of code points available is managed by IANA in the "COSE Header Parameters" and "COSE Header Algorithm Parameters" registries <xref target="IANA-COSE"/>.
+        </t>
+        <table anchor="tab-cose-hdr">
+          <name>Interoperability Header Parameters</name>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Label</th>
+              <th>Need</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ek</td>
+              <td>TBA (-4)</td>
+              <td>Required by ML-KEM and HPKE algorithms</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+    <section anchor="sec-pkix">
+      <name>Expanded PKIX Profile</name>
+      <t>
+This section updates the PKIX profile defined in <xref section="4" target="I-D.ietf-dtn-bpsec-cose"/>.
+This document does not affect any extension requirements of that profile.
+In order to support new COSE algorithm families, the certificate Subject Public Key Info structure (see <xref section="4.1.2.7" target="RFC5280"/>) is needed to transport public key data for those families.
+      </t>
+      <t>
+For the algorithms added in this <xref target="sec-cose">expanded COSE profile</xref>, corresponding end-entity public key algorithm identifiers and structures are defined in the following specifications.
+      </t>
+      <dl>
+        <dt>ML-KEM family:</dt>
+        <dd>
+Public keys for ML-KEM (see <xref target="sec-cose-algs-mlkem"/>) use separate public key algorithms <tt>id-alg-ml-kem-512</tt>, <tt>id-alg-ml-kem-768</tt>, and <tt>id-alg-ml-kem-1024</tt> <xref target="RFC9935"/>.
+This is restricted to <tt>id-alg-ml-kem-1024</tt> for CNSAv2 <xref target="I-D.jenkins-cnsa2-pkix-profile"/>.
+        </dd>
+        <dt>Hybrid Signature families:</dt>
+        <dd>
+Public keys for composite signature algorithms (see <xref target="sec-cose-algs-csig"/>) use existing PKIX structures with public key algorithms defined in <xref target="RFC10073"/>.
+This is restricted to only <tt>id-MLDSA65-ECDSA-P384-SHA512</tt> and <tt>id-MLDSA87-ECDSA-P384-SHA512</tt> to correspond with the algorithms needed by this document.
+        </dd>
+        <dt>HPKE algorithms:</dt>
+        <dd>
+          <t>
+Public keys for HPKE algorithms (see <xref target="sec-cose-algs-hpke"/>) use public key algorithms defined for the KEM portion of the HPKE processing.
+The following KEM types are supported.
+          </t>
+          <dl>
+            <dt>ECDH DHKEM:</dt>
+            <dd>
+The ECDH-keyed DHKEM-based algorithms use <tt>id-ecPublicKey</tt> or <tt>id-ecDH</tt> (restricted to <tt>id-ecPublicKey</tt> for CNSAv1 <xref target="RFC8603"/>). 
+            </dd>
+            <dt>ML-KEM:</dt>
+            <dd>
+The ML-KEM-based algorithms use one of the <tt>id-alg-ml-kem-*</tt> family (restricted to <tt>id-alg-ml-kem-1024</tt> for CNSAv2 <xref target="I-D.jenkins-cnsa2-pkix-profile"/>).
+            </dd>
+            <dt>Composite KEM:</dt>
+            <dd>
+The hybrid composite KEM algorithms use <cref>TBD</cref> (restricted to <cref>TBD</cref> for CNSAv1 and v2 conformance).
+            </dd>
+          </dl>
+        </dd>
+      </dl>
+    </section>
+    <section anchor="sec-ops">
+      <name>Operational Considerations</name>
+      <t>
+This section explains various operational topics of this BPSec context, based on guidance of the IETF Operations and Management Area Working Group <xref target="RFC5706"/>.
+      </t>
+      <t>
+All of the operational considerations of the base specification in <xref section="5" target="I-D.ietf-dtn-bpsec-cose"/> apply to these updated profiles.
+      </t>
+      <section anchor="sec-ops-multi-sig">
+        <name>Multiple Signatures and Hybrid Signatures</name>
+        <t>
+This document adds to the interoperability minimum algorithms a set of hybrid composite signature code points for COSE and PKIX.
+The availability of composite signatures augments the consideration of multiple, parallel signatures in <xref section="5.2" target="I-D.ietf-dtn-bpsec-cose"/> in two ways:
+        </t>
+        <ul>
+          <li>
+It replaces the <em>weak separability</em> of the parallel signature case discussed in the earlier consideration with the <em>weak non-separability</em> protections of a composite signature <xref target="RFC9955"/>.
+          </li>
+          <li>
+It is now possible for a single BIB result with a <tt>COSE_Sign</tt> message to contain a PQ-only signature alongside a composite PQ/T signature, which enables compatibility with security policies that can require both.
+          </li>
+        </ul>
+      </section>
+    </section>
+    <section anchor="sec-security">
+      <name>Security Considerations</name>
+      <t>
+This section separates security considerations into threat categories based on guidance of BCP 72 <xref target="RFC3552"/>.
+      </t>
+      <section anchor="sec-threat-algo-vuln">
+        <name>Threat: Algorithm Vulnerabilities</name>
+        <t>
+Because this use of COSE leaves the specific algorithms chosen for BIB and BCB use up to the applications securing bundle data, it is important to use only COSE algorithms which are marked as "recommended" in the "COSE Algorithms" registry <xref target="IANA-COSE"/>.
+The enforcement of acceptable algorithms applies to the security source node as well as all verifier and acceptor nodes.
+        </t>
+        <t>
+For the specific case of hybrid algorithms, their design is meant to take into account the fact that either constituent algorithm can be compromised without affecting the security of the total hybrid.
+        </t>
+      </section>
+      <section>
+        <name>Inherited Security Considerations</name>
+        <t>
+All of the security considerations of the base specification in <xref section="6" target="I-D.ietf-dtn-bpsec-cose"/> apply to these updated profiles.
+This includes the behavior of AAD binding security operations targeting one block to other parts of their parent bundle and any replay mitigation available to BPSec and the COSE context.
+        </t>
+        <t>
+The algorithm-specific considerations of AES-CMAC <xref target="I-D.ietf-cose-cmac"/>, ML-KEM <xref target="I-D.ietf-cose-pqc-kem"/>, PQ/T composite signatures <xref target="I-D.ietf-jose-pq-composite-sigs"/>, and HPKE-in-COSE <xref target="I-D.ietf-cose-hpke"/> <xref target="I-D.ietf-cose-hpke-pq-pqt"/> apply when those algorithms are used.
+        </t>
+      </section>
+    </section>
+    <section anchor="sec-iana">
+      <name>IANA Considerations</name>
+      <t>
+This document does not require any IANA updates.
+      </t>
+    </section>
+  </middle>
+  <back>
+    <displayreference target="ITU-T-X.680" to="X.680"/>
+    <displayreference target="NIST-FIPS-140" to="FIPS-140"/>
+    <displayreference target="NIST-FIPS-203" to="FIPS-203"/>
+    <!-- Include references per https://authors.ietf.org/references-in-rfcxml -->
+    <references>
+      <name>References</name>
+      <references>
+        <name>Normative References</name>
+        <reference anchor="IANA-COSE" target="https://www.iana.org/assignments/cose/">
+          <front>
+            <title>CBOR Object Signing and Encryption (COSE)</title>
+            <author>
+              <organization>IANA</organization>
+            </author>
+            <date/>
+          </front>
+        </reference>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.2119.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.5280.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.8174.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.8610.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9052.xml"/>
+        <reference anchor="ITU-T-X.680" target="https://www.itu.int/rec/T-REC-X.680-201508-I/en">
+          <front>
+            <title>Information technology -- Abstract Syntax Notation One (ASN.1): Specification of basic notation</title>
+            <author>
+              <organization>ITU-T</organization>
+            </author>
+            <date month="August" year="2015"/>
+          </front>
+          <refcontent>ITU-T Recommendation X.680, ISO/IEC 8824-1:2015</refcontent>
+        </reference>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-dtn-bpsec-cose.xml"/>
+      </references>
+      <references>
+        <name>Informative References</name>
+        <reference anchor="NIST-FIPS-140" target="https://doi.org/10.6028/NIST.FIPS.140-3">
+          <front>
+            <title>Security Requirements for Cryptographic Modules</title>
+            <seriesInfo name="FIPS" value="140-3"/>
+            <author>
+              <organization>US National Institute of Standards and Technology</organization>
+            </author>
+            <date month="March" year="2019"/>
+          </front>
+        </reference>
+        <reference anchor="NIST-FIPS-203" target="https://doi.org/10.6028/NIST.FIPS.203">
+          <front>
+            <title>Module-Lattice-Based Key-Encapsulation Mechanism Standard</title>
+            <seriesInfo name="FIPS" value="203"/>
+            <author>
+              <organization>US National Institute of Standards and Technology</organization>
+            </author>
+            <date month="August" year="2024"/>
+          </front>
+        </reference>
+        <reference anchor="CNSA1" target="">
+          <front>
+            <title>Use of Public Standards for Secure Information Sharing</title>
+            <seriesInfo name="CNSS Policy" value="15"/>
+            <author>
+              <organization>US Committee on National Security Systems</organization>
+            </author>
+            <date day="20" month="October" year="2016"/>
+          </front>
+        </reference>
+        <reference anchor="CNSA2" target="">
+          <front>
+            <title>Use of Public Standards for Secure Information Sharing</title>
+            <seriesInfo name="CNSS Policy" value="15"/>
+            <author>
+              <organization>US Committee on National Security Systems</organization>
+            </author>
+            <date month="December" year="2024"/>
+          </front>
+        </reference>
+        <reference anchor="ACM2" target="">
+          <front>
+            <title>Agreed Cryptographic Mechanisms</title>
+            <author>
+              <organization>European Cybersecurity Certification Group</organization>
+            </author>
+            <date month="April" year="2025"/>
+          </front>
+        </reference>
+        <reference anchor="ACM3" target="">
+          <front>
+            <title>Agreed Cryptographic Mechanisms</title>
+            <author>
+              <organization>European Cybersecurity Certification Group</organization>
+            </author>
+            <date month="December" year="2026"/>
+          </front>
+        </reference>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.3552.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.5706.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.8603.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9053.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9935.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9955.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9958.xml"/>
+        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.10073.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-jose-pq-composite-sigs"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-cose-cmac.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-cose-pqc-kem.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-cose-hpke.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-cose-hpke-pq-pqt.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.jenkins-cnsa2-pkix-profile.xml"/>
+      </references>
+    </references>
+    <section anchor="sec-example-ops">
+      <name>Example Security Operations</name>
+      <t>
+These examples are intended to cover a variety of different security services, BPSec parameters, and COSE algorithms using the security context defined in this document.
+      </t>
+   </section>
+    <section anchor="sec-doc-ack" numbered="false">
+      <name>Acknowledgments</name>
+      <t>
+<cref>TBD</cref>
+      </t>
+    </section>
+  </back>
+</rfc>
