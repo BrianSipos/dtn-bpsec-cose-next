@@ -119,14 +119,14 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
                 <td>0</td>
                 <td>AES-CMAC 256/96</td>
                 <td>TBA (36)</td>
-                <td>CNSAv1 and v2, ACMv2</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
               </tr>
               <tr>
                 <td>Integrity</td>
                 <td>0</td>
                 <td>AES-CMAC 256/128</td>
                 <td>TBA (38)</td>
-                <td>CNSAv1 and v2, ACMv2</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
               </tr>
             </tbody>
           </table>
