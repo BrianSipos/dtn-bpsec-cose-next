@@ -1,9 +1,9 @@
-# DTN Bundle Protocol Security (BPSec) COSE Context
+# Post-Quantum Updates to the Bundle Protocol Security (BPSec) COSE Context
 
-The internet-draft is tracked as [draft-ietf-dtn-bpsec-cose](https://datatracker.ietf.org/doc/draft-ietf-dtn-bpsec-cose/).
+The internet-draft is tracked as [draft-sipos-dtn-bpsec-cose-next](https://datatracker.ietf.org/doc/draft-sipos-dtn-bpsec-cose-next/).
 
-A local build of the current main branch is available [draft-ietf-dtn-bpsec-cose.html](https://briansipos.github.io/dtn-bpsec-cose/draft-ietf-dtn-bpsec-cose.html).
-A difference from the datatracker draft and this local version can be [viewed side-by-side](https://author-tools.ietf.org/diff?doc_1=draft-ietf-dtn-bpsec-cose&url_2=https://briansipos.github.io/dtn-bpsec-cose/draft-ietf-dtn-bpsec-cose.txt&raw=1).
+A local build of the current main branch is available [draft-sipos-dtn-bpsec-cose-next.html](https://briansipos.github.io/dtn-bpsec-cose-next/draft-sipos-dtn-bpsec-cose-next.html).
+A difference from the datatracker draft and this local version can be [viewed side-by-side](https://author-tools.ietf.org/diff?doc_1=draft-sipos-dtn-bpsec-cose-next&url_2=https://briansipos.github.io/dtn-bpsec-cose-next/draft-sipos-dtn-bpsec-cose-next.txt&raw=1).
 
 Prerequisites to building can be installed on Ubuntu with:
 ```
