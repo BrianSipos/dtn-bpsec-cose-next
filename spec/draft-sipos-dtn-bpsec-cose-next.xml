@@ -288,14 +288,14 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
                 <td>0</td>
                 <td><t>HPKE-13</t><t>(using ML-KEM-1024)</t></td>
                 <td>TBA (64)</td>
-                <td><cref>SHAKE256 KDF</cref></td>
+                <td><cref>SHAKE256 KDF</cref>, ACMv3</td>
               </tr>
               <tr>
                 <td>Confidentiality</td>
                 <td>1</td>
                 <td><t>HPKE-13-KE</t><t>(using ML-KEM-1024)</t></td>
                 <td>TBA (65)</td>
-                <td><cref>SHAKE256 KDF</cref></td>
+                <td><cref>SHAKE256 KDF</cref>, ACMv3</td>
               </tr>
             </tbody>
           </table>
@@ -319,14 +319,14 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
                 <td>0</td>
                 <td><t>HPKE-10</t><t>(using MLKEM1024-P384)</t></td>
                 <td>TBA (58)</td>
-                <td><cref>SHA3 combiner, SHAKE256 KDF</cref></td>
+                <td><cref>SHA3 combiner, SHAKE256 KDF</cref>, ACMv3</td>
               </tr>
               <tr>
                 <td>Confidentiality</td>
                 <td>1</td>
                 <td><t>HPKE-10-KE</t><t>(using MLKEM1024-P384)</t></td>
                 <td>TBA (59)</td>
-                <td><cref>SHA3 combiner, SHAKE256 KDF</cref></td>
+                <td><cref>SHA3 combiner, SHAKE256 KDF</cref>, ACMv3</td>
               </tr>
             </tbody>
           </table>
