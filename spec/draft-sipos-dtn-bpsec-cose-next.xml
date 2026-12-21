@@ -87,7 +87,7 @@ This context makes use of specific header parameters listed in <xref target="sec
           </dd>
         </dl>
         <t>
-The following terms are taken from COSE <xref target="RFC9958"/>.
+The following terms are taken from IETF post-quantum terminology <xref target="RFC9958"/>.
         </t>
         <dl>
           <dt>Post-Quantum Cryptography (PQC):</dt>
@@ -96,7 +96,7 @@ Cryptographic algorithms designed to be secure against quantum and classical att
           </dd>
           <dt>Composite algorithm or key:</dt>
           <dd>
-The strategy of combining multiple "component" algorithms or keys into a single composite mechanism or structure.
+The strategy of combining multiple "component" algorithms or keys into a single composite algorithm or key respectively where the components are combined in a logical "AND" mode.
 This is typically used with one post-quantum component and one traditional component.
           </dd>
         </dl>
