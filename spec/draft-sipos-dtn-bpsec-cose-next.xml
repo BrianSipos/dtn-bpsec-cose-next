@@ -183,7 +183,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
             </tbody>
           </table>
           <t>
-The existing requirements about key identifiers and BPSec embedding in <xref section="3.2.2" target="I-D.ietf-dtn-bpsec-cose"/> are unchanged by this update.
+The existing requirements about BPSec embedding in <xref section="3.2.2" target="I-D.ietf-dtn-bpsec-cose"/> and key identifiers in <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/> apply to these algorithm uses and are unchanged by this update.
           </t>
         </section>
         <section anchor="sec-cose-algs-ecc">
@@ -223,7 +223,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
             </tbody>
           </table>
           <t>
-The existing requirements about key identifiers and BPSec embedding in <xref section="3.2.3" target="I-D.ietf-dtn-bpsec-cose"/> apply to these algorithm uses and are unchanged by this update.
+The existing requirements about BPSec embedding in <xref section="3.2.3" target="I-D.ietf-dtn-bpsec-cose"/> and key identifiers in <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/> apply to these algorithm uses and are unchanged by this update.
 The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> as other ECC algorithms in COSE do; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
@@ -298,7 +298,7 @@ When generating a BCB result from an ML-KEM public key with a non-HPKE content a
           </t>
           <t>
 The base COSE context specification did not include any content encryption algorithms using asymmetric keys directly, so the use of a single-layer <tt>COSE_Encrypt0</tt> with a public key identifier is new with this expanded profile.
-The existing requirements about key identifiers and BPSec embedding in <xref section="3.2.3" target="I-D.ietf-dtn-bpsec-cose"/> apply to these algorithm uses.
+The existing requirements about key identifiers in <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/> apply to these algorithm uses.
 The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> as earlier algorithms in COSE do; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
@@ -383,7 +383,7 @@ When generating a BCB result from an composite KEM public key with an HPKE conte
 When generating a BCB result from an composite KEM public key with a non-HPKE content algorithm, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (encrypted) CEK.
           </t>
           <t>
-The existing requirements about key identifiers and BPSec embedding in <xref section="3.2.3" target="I-D.ietf-dtn-bpsec-cose"/> apply to these algorithm uses.
+The existing requirements about key identifiers and BPSec embedding in <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/> apply to these algorithm uses.
 The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> as earlier algorithms in COSE do; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
