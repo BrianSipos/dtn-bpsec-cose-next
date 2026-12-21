@@ -234,7 +234,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
           </table>
           <t>
 The existing requirements about key identifiers and BPSec embedding in <xref section="3.2.3" target="I-D.ietf-dtn-bpsec-cose"/> are unchanged by this update.
-The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> in the same way as other ECC algorithms in COSE; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
+The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> as other ECC algorithms in COSE do; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
         <section anchor="sec-cose-algs-mlkem">
@@ -311,7 +311,7 @@ The base COSE context specification did not include any content encryption algor
 The existing public key identifier requirements in <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/> still apply to this situation, just without a separate recipient layer.
           </t>
           <t>
-The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> in the same way as earlier algorithms in COSE; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
+The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> as earlier algorithms in COSE do; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
         <section anchor="sec-cose-algs-csig">
@@ -395,7 +395,7 @@ When generating a BCB result from an composite KEM public key with an HPKE conte
 When generating a BCB result from an composite KEM public key with a non-HPKE content algorithm, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (encrypted) CEK.
           </t>
           <t>
-The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> in the same way as earlier algorithms in COSE; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
+The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> as earlier algorithms in COSE do; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
       </section>
@@ -628,7 +628,10 @@ This document does not require any IANA updates.
     <section anchor="sec-example-ops">
       <name>Example Security Operations</name>
       <t>
-These examples are intended to cover a variety of different security services, BPSec parameters, and COSE algorithms using the security context defined in this document.
+These examples are intended to cover a variety of different security services, BPSec parameters, and COSE algorithms focusing on the interoperability code points in this document.
+      </t>
+      <t>
+<cref>TBD</cref>
       </t>
    </section>
     <section anchor="sec-doc-ack" numbered="false">
