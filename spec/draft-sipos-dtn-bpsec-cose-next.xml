@@ -64,19 +64,9 @@ The following terms are taken from COSE <xref target="RFC9052"/> <xref target="R
           <dd>
 Encryption algorithms that provide an authentication check of the contents along with the encryption service and also allow associated data that is not part of the encrypted body to be included in the authentication service.
           </dd>
-          <dt>Additional Authenticated Data (AAD):</dt>
-          <dd>
-This is structured data defined by COSE to provide context inputs to integrity operations (signing or MAC) or additional data for confidentiality operations (encryption).
-A portion of the AAD is provided from outside of the COSE processor as "external AAD" bytes.
-          </dd>
-          <dt>Key Derivation Function (KDF) Context:</dt>
-          <dd>
-This is structure data defined by COSE to provide context inputs to key derivation functions.
-A portion of the KDF context is provided from outside of the COSE processor as "other" bytes.
-          </dd>
           <dt>Fully-specified algorithm:</dt>
           <dd>
-Any cryptographic algorithm identifiers that fully specify the cryptographic operations to be performed, including any curve, KDF, and hash functions needed for its processing without any additional parameters.
+Any cryptographic algorithm identifiers that fully specify the cryptographic operations to be performed, including any curve, key derivation function, and hash functions needed for its processing without any additional parameters.
 Parameterized algorithms are referred to as being <em>polymorphic</em> and are deprecated for use in COSE <xref target="RFC9864"/>.
           </dd>
           <dt>Header Parameter:</dt>
@@ -358,10 +348,10 @@ When generating a BIB result from a composite-signature private key, implementat
 The algorithms in this section are a set of hybrid composites of PQ and traditional KEM algorithms, within the HPKE framework, chosen from COSE code points registered in <xref target="I-D.ietf-cose-hpke-pq-pqt"/>.
           </t>
           <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the algorithms in <xref target="tab-cose-algs-hpke-hybrid"/> if they will operate with composite KEM key material.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the algorithms in <xref target="tab-cose-algs-ckem"/> if they will operate with composite KEM key material.
           </t>
-          <table anchor="tab-cose-algs-hpke-hybrid">
-            <name>HPKE Algorithms for ML-KEM</name>
+          <table anchor="tab-cose-algs-ckem">
+            <name>Composite KEM Algorithms</name>
             <thead>
               <tr>
                 <th>BPSec Block</th>
@@ -506,7 +496,7 @@ For the specific case of hybrid algorithms, their design is meant to take into a
         <name>Inherited Security Considerations</name>
         <t>
 All of the security considerations of the base specification in <xref section="6" target="I-D.ietf-dtn-bpsec-cose"/> apply to these updated profiles.
-This includes the behavior of AAD binding security operations targeting one block to other parts of their parent bundle and any replay mitigation available to BPSec and the COSE context.
+This includes the behavior of additional authenticated data (AAD) binding security operations targeting one block to other parts of their parent bundle and any replay mitigation available to BPSec and the COSE context.
         </t>
         <t>
 The algorithm-specific considerations of AES-CMAC <xref target="I-D.ietf-cose-cmac"/>, ML-KEM <xref target="I-D.ietf-cose-pqc-kem"/>, PQ/T composite signatures <xref target="I-D.ietf-jose-pq-composite-sigs"/>, and HPKE-in-COSE <xref target="I-D.ietf-cose-hpke"/> <xref target="I-D.ietf-cose-hpke-pq-pqt"/> apply when those algorithms are used.
