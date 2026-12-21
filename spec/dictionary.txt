@@ -133,6 +133,7 @@ pkix
 PKIX
 plaintext
 PQ
+PQC
 pre
 PSK
 PSS
