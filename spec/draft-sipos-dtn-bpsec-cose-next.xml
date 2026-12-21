@@ -116,6 +116,34 @@ Because of this, there are no new data structures defined in this document in ei
         </t>
       </section>
     </section>
+    <section anchor="sec-bpsec">
+      <name>Additional BPSec Context Binding</name>
+      <t>
+This section expands upon the COSE context canonicalization algorithms from <xref section="2.5" target="I-D.ietf-dtn-bpsec-cose"/> in order to support some of the additional algorithms of <xref target="sec-cose"/>.
+Because these are new structures and algorithms, no update is made to the base specification.
+      </t>
+      <section anchor="sec-bpsec-hpke-recipient">
+        <name>Generating HPKE Recipient Structure</name>
+        <t>
+The KDF context items defined in this section are used as input to HPKE processing of COSE messages which make use of the <tt>Recipient_structure</tt> defined in <xref section="3.3.1" target="I-D.ietf-cose-hpke"/>.
+        </t>
+        <t>
+Within that structure, the "recipient_extra_info" item <bcp14>SHALL</bcp14> have a content which consists of an encoded CBOR sequence generated identically to the supplemental public info "other" item defined in <xref section="2.5.2" target="I-D.ietf-dtn-bpsec-cose"/>.
+For reference, that sequence consists of the following:
+        </t>
+        <ol>
+          <li>
+The first part is the encoded CBOR text string "BPSec".
+          </li>
+          <li>
+The second part is the encoded Security Source EID associated with the Abstract Security Block (ASB) containing this security operation, which is a CBOR array of length 2.
+          </li>
+          <li>
+The third part is the encoded form of the Additional Protected parameter of the COSE context, which is a definite-length CBOR byte string. 
+          </li>
+        </ol>
+      </section>
+    </section>
     <section anchor="sec-cose">
       <name>Expanded COSE Profile</name>
       <t>
@@ -206,6 +234,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
           </table>
           <t>
 The existing requirements about key identifiers and BPSec embedding in <xref section="3.2.3" target="I-D.ietf-dtn-bpsec-cose"/> are unchanged by this update.
+The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> in the same way as other ECC algorithms in COSE; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
         <section anchor="sec-cose-algs-mlkem">
@@ -275,11 +304,14 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
           </table>
           <t>
 When generating a BCB result from an ML-KEM public key with an HPKE content encryption algorithm, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt0</tt> message.
-When generating a BCB result from an ML-KEM public key with a non-HPKE content algorithm, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (wrapped or derived) CEK.
+When generating a BCB result from an ML-KEM public key with a non-HPKE content algorithm, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (encrypted) content encryption key (CEK).
           </t>
           <t>
 The base COSE context specification did not include any content encryption algorithms using asymmetric keys directly, so the use of a single-layer <tt>COSE_Encrypt0</tt> with a public key identifier is new with this expanded profile.
 The existing public key identifier requirements in <xref section="3.5" target="I-D.ietf-dtn-bpsec-cose"/> still apply to this situation, just without a separate recipient layer.
+          </t>
+          <t>
+The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> in the same way as earlier algorithms in COSE; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
           </t>
         </section>
         <section anchor="sec-cose-algs-csig">
@@ -358,6 +390,13 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
               </tr>
             </tbody>
           </table>
+          <t>
+When generating a BCB result from an composite KEM public key with an HPKE content encryption algorithm, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt0</tt> message.
+When generating a BCB result from an composite KEM public key with a non-HPKE content algorithm, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (encrypted) CEK.
+          </t>
+          <t>
+The HPKE algorithms do not use the <tt>COSE_KDF_Context</tt> in the same way as earlier algorithms in COSE; instead the <tt>Recipient_structure</tt> is used to bind to the BPSec context as defined in <xref target="sec-bpsec-hpke-recipient"/>.
+          </t>
         </section>
       </section>
       <section anchor="sec-cose-hdr">
@@ -383,6 +422,12 @@ The full set of code points available is managed by IANA in the "COSE Header Par
             </tr>
           </tbody>
         </table>
+        <t>
+Note that the HPKE algorithms do not make use of the "salt" parameter that is used by the non-HPKE <xref target="sec-cose-algs-mlkem">ML-KEM algorithms</xref> and others in the base specification.
+Randomness is instead introduced internally to the shared secret generation and conveyed via the "ek" parameter.
+Similarly, the "ephemeral key" parameter as well as the static and sender key parameters are not used by either ML-KEM or HPKE algorithms.
+KEM and HPKE algorithms convey all encapsulation data within the "ek" parameter.
+        </t>
       </section>
     </section>
     <section anchor="sec-pkix">

@@ -30,6 +30,7 @@ bstr
 btsd
 BTSD
 bundleSecurity
+canonicalization
 Canonicalization
 CAs
 CBOR
