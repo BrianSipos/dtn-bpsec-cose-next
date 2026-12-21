@@ -90,13 +90,18 @@ This context makes use of specific header parameters listed in <xref target="sec
 The following terms are taken from IETF post-quantum terminology <xref target="RFC9958"/>.
         </t>
         <dl>
-          <dt>Post-Quantum Cryptography (PQC):</dt>
+          <dt>Post-Quantum (PQ) cryptography:</dt>
           <dd>
 Cryptographic algorithms designed to be secure against quantum and classical attacks.
           </dd>
+          <dt>Hybrid scheme:</dt>
+          <dd>
+A hybrid scheme combines multiple cryptographic algorithms together so that the security strength and resistance of the total is some combination of the strengths and resistances of the individual algorithms.
+This is an abstract term that covers many possible methods of hybridization, including the composite method below.
+          </dd>
           <dt>Composite algorithm or key:</dt>
           <dd>
-The strategy of combining multiple "component" algorithms or keys into a single composite algorithm or key respectively where the components are combined in a logical "AND" mode.
+A hybrid strategy of combining multiple "component" algorithms or keys into a single composite algorithm or key respectively where the components are combined in a logical "AND" mode.
 This is typically used with one post-quantum component and one traditional component.
           </dd>
         </dl>
